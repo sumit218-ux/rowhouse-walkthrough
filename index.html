@@ -268,11 +268,11 @@ const TX={
 };
 const mt=(c,r=.8,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,...o});
 const tm=(k,r,o)=>{const m=mt('#fff',r,{map:TX[k][0],...o});m.userData.s=TX[k][1];return m};
-const M={wall:mt('#4a4238',.95),ceil:mt('#6b6257',1),face:mt('#24382f',.9),trim:mt('#c9a45c',.8),green:mt('#12241c',.55),glass:new T.MeshStandardMaterial({color:'#e8b96a',transparent:true,opacity:.22,roughness:.05,metalness:.1,depthWrite:false}),
+const M={wall:mt('#8a7b66',.95),ceil:mt('#b0a48f',1),face:mt('#24382f',.9),trim:mt('#c9a45c',.8),green:mt('#12241c',.55),glass:new T.MeshStandardMaterial({color:'#e8b96a',transparent:true,opacity:.22,roughness:.05,metalness:.1,depthWrite:false}),
  oxide:tm('oxide',.38),mosaic:tm('mosaic',.4),tileF:tm('tileF',.4),tileW:tm('tileW',.25),wood:tm('wood',.5),teak:tm('teak',.5),rug:tm('rug',1),cane:tm('cane',.8),grass:tm('grass',1),road:tm('road',1),pave:tm('pave',.95),
- sage:mt('#3d5a48',.95),blue:mt('#2e4a5c',.95),peach:mt('#6b4636',.95),deep:mt('#173d2e',.95),must:mt('#c9932f',.95),
- white:mt('#8d8578',.35),cer:mt('#b8b2a6',.12),linen:mt('#7d7466',1),steel:mt('#6e7478',.28,{metalness:.85}),brass:mt('#c89a45',.35,{metalness:.8}),dark:mt('#22272a',.5),stone:mt('#2f3533',.25),
- sofa:mt('#1c4a38',1),sofa2:mt('#a86f1e',1),brick:mt('#5c2e22',1),sky:mt('#2e4a5c',1),leaf:mt('#274d2c',.85),leaf2:mt('#3a5c36',.85),pot:mt('#6e3826',.9),trunk:mt('#3f2a1c',1),
+ sage:mt('#5f8a6f',.95),blue:mt('#4d7a94',.95),peach:mt('#a87457',.95),deep:mt('#2a6b52',.95),must:mt('#c9932f',.95),
+ white:mt('#d8d0c0',.35),cer:mt('#ece6da',.12),linen:mt('#cfc4b0',1),steel:mt('#a4abb0',.28,{metalness:.85}),brass:mt('#c89a45',.35,{metalness:.8}),dark:mt('#22272a',.5),stone:mt('#2f3533',.25),
+ sofa:mt('#27694f',1),sofa2:mt('#a86f1e',1),brick:mt('#8f4431',1),sky:mt('#4a7894',1),leaf:mt('#3a7040',.85),leaf2:mt('#568a4e',.85),pot:mt('#6e3826',.9),trunk:mt('#3f2a1c',1),
  screen:mt('#0d1214',.12),glow:new T.MeshStandardMaterial({color:'#fff',emissive:'#ffe2ae',emissiveIntensity:1.9}),mirror:mt('#7d9296',.04,{metalness:1}),cur:mt('#8a7a5e',1,{side:2}),cur2:mt('#9a6f24',1,{side:2}),
  n1:mt('#3d5a66',.95),n2:mt('#6e4636',.95),n3:mt('#5d5548',.95),paper:mt('#a99a7d',1)};
 
@@ -590,8 +590,8 @@ function step(dt,force){
  const gy=groundY(me.x,me.z,me.y);me.y+=(gy-me.y)*(1-Math.exp(-14*dt));
  let moved=false;for(const d of DOORS){const near=mode=='model'||(Math.abs(me.y-d.f*FH)<1&&Math.hypot(me.x-d.x,me.z-d.z)<1.7),t=near?1:0;if(Math.abs(t-d.t)>.002){d.t+=(t-d.t)*(1-Math.exp(-(mode=='model'?20:4.5)*dt));if(Math.abs(t-d.t)<=.002)d.t=t;d.g.rotation.y=d.b0+d.sw*d.t;moved=true}}if(moved)R.shadowMap.needsUpdate=true;
  if(!calm)for(const f of FANS)f.rotation.y+=dt*5;
- if(mode=='model'){const f=cam.aspect<.8?1.95:1.12,c=cut?2.4:1;cam.fov=42;cam.position.set(3.2+Math.sin(orb.a)*Math.cos(orb.e)*orb.r*f,c+Math.sin(orb.e)*orb.r*f,5.9-Math.cos(orb.a)*Math.cos(orb.e)*orb.r*f);cam.lookAt(3.2,c,5.9);lamp.intensity=0;scene.fog.far=400;scene.fog.near=200}
- else{cam.fov=cam.aspect<.8?76:66;cam.position.set(me.x,me.y+1.58,me.z);cam.rotation.set(me.pitch,me.yaw,0);const r=roomAt();const inr=r&&r.r;if(inr)lamp.position.set((r.r[0]+r.r[2])/2,r.f*FH+2.3,(r.r[1]+r.r[3])/2);lamp.intensity+=((inr?3.2:0)-lamp.intensity)*.1;scene.fog.near=35;scene.fog.far=120}
+ if(mode=='model'){const f=cam.aspect<.8?1.95:1.12,c=cut?2.4:1;cam.fov=42;cam.position.set(3.2+Math.sin(orb.a)*Math.cos(orb.e)*orb.r*f,c+Math.sin(orb.e)*orb.r*f,5.9-Math.cos(orb.a)*Math.cos(orb.e)*orb.r*f);cam.lookAt(3.2,c,5.9);lamp.intensity=0;hemi.intensity=3.4;hemi.color.set('#ffe9cc');scene.fog.far=400;scene.fog.near=200}
+ else{cam.fov=cam.aspect<.8?76:66;cam.position.set(me.x,me.y+1.58,me.z);cam.rotation.set(me.pitch,me.yaw,0);const r=roomAt();const inr=r&&r.r;if(inr)lamp.position.set((r.r[0]+r.r[2])/2,r.f*FH+2.3,(r.r[1]+r.r[3])/2);lamp.intensity+=((inr?8:0)-lamp.intensity)*.1;hemi.intensity+=((r?3.6:1.9)-hemi.intensity)*.1;hemi.color.set(r?'#ffe9cc':'#8fb0c4');scene.fog.near=35;scene.fog.far=120}
  cam.setViewOffset(vw,vh,0,mode=='walk'?0:vh*(cam.aspect<.8?.085:.05),vw,vh);dome.position.copy(cam.position);label();
  if(!$('mini').hidden){const f=me.y>1.5?1:0;if(f!=miniF){miniF=f;$('mini').innerHTML=minis[f].replace(/tabindex="0" role="button"/g,'')}const g=$('mini').querySelector('.me'),x=PX(Math.max(-.3,Math.min(W+.3,me.x))),y=PY(Math.max(-.8,me.z));g.innerHTML=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(180-me.yaw*180/Math.PI).toFixed(0)})"><path d="M0 0L-34 -62H34Z" fill="#f4b62c" opacity=".55"/><circle r="15" fill="#125c43" stroke="#fff" stroke-width="5"/></g>`}
  cam.updateMatrixWorld();for(const[b,p]of tg){v3.copy(p).project(cam);b.style.transform=`translate(${((v3.x+1)/2*vw).toFixed(1)}px,${((1-v3.y)/2*vh).toFixed(1)}px) translate(-50%,-50%)`}}
