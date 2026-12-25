@@ -3,7 +3,7 @@
 <title>Row house tour</title>
 <meta name="claude:search" content="Interactive 3D walkthrough of a furnished two-storey row house with matching floor plans. Take a guided tour, walk through the rooms with a joystick or keyboard, turn a cutaway dollhouse model, or read dimensioned plans of both floors. Yellow facade with green shutters and red oxide floors. Also: house tour, virtual walkthrough, home design, architecture viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffdf6,#10251d);--ink:light-dark(#12291f,#f3f1e4);--soft:light-dark(#52665c,#b3c2b8);--green:#125c43;--yel:#f4b62c;--line:light-dark(#d5ddd3,#2d4a3e);--room:light-dark(#fff,#18332a);--furn:light-dark(#dfe9e0,#29493c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -59,6 +59,139 @@ svg .wall{fill:var(--ink)}svg .fu{fill:var(--furn);pointer-events:none}svg .ln{s
 </style>
 <section id="plan" hidden><h2>Floor plans</h2><p>Tap any room to stand inside it in 3D. Sizes are clear inside dimensions. This is a concept layout, so have a local engineer check it before building.</p>
 <div class="fl"><figure><figcaption>Ground floor</figcaption><div id="p0"></div></figure><figure><figcaption>Upper floor</figcaption><div id="p1"></div></figure></div></section>
+<style id="premium-theme">
+/* ===== Premium presentation layer (visual only) ===== */
+:root{
+  --brass:#c9a45c;--brass-2:#e7c87e;--brass-deep:#9a7738;
+  --evergreen:#0d2b21;--evergreen-2:#174636;
+  --glass:color-mix(in srgb,var(--bg) 82%,transparent);
+  --glass-strong:color-mix(in srgb,var(--bg) 92%,transparent);
+  --hairline:color-mix(in srgb,var(--brass) 55%,transparent);
+  --shadow-lg:0 24px 60px rgba(5,25,18,.28),0 4px 18px rgba(5,25,18,.16);
+  --shadow-sm:0 10px 30px rgba(5,25,18,.20),0 2px 8px rgba(5,25,18,.12);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+}
+::selection{background:var(--brass);color:var(--evergreen)}
+body{background:linear-gradient(180deg,#b8d9e6,#8fb8c9)}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brass-2);outline-offset:3px}
+
+/* Cinematic edge vignette — never intercepts the 3D canvas */
+#premium-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(7,28,20,.20),transparent 18%,transparent 78%,rgba(7,28,20,.24)),
+    radial-gradient(120% 90% at 50% 42%,transparent 58%,rgba(7,28,20,.20) 100%)}
+
+/* Brief brand reveal */
+#premium-intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none;opacity:0;
+  animation:premium-intro 2.8s cubic-bezier(.22,1,.36,1) .15s forwards}
+#premium-intro .mark{text-align:center;color:#fff8e8;text-shadow:0 2px 24px rgba(0,0,0,.45)}
+#premium-intro .monogram{width:58px;height:58px;margin:0 auto 12px;display:grid;place-items:center;border:1px solid rgba(231,200,126,.9);
+  border-radius:50%;font:600 24px/1 var(--serif);letter-spacing:.04em;background:rgba(13,43,33,.38);backdrop-filter:blur(8px)}
+#premium-intro .name{font:600 clamp(25px,5vw,40px)/1.05 var(--serif);letter-spacing:.01em}
+#premium-intro .sub{margin-top:7px;font-size:11px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--brass-2)}
+@keyframes premium-intro{0%{opacity:0;transform:translateY(8px) scale(.985)}18%,68%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+
+/* Shared glass treatment */
+#place,#mini,.card,#tip,#tags button{
+  background:var(--glass);border:1px solid var(--hairline);
+  box-shadow:var(--shadow-sm);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25)}
+#place,#mini,.card,#tip,#stick,#bar,#tags{z-index:10}
+#place{left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));
+  max-width:min(62vw,360px);padding:13px 18px 12px;border-radius:18px}
+#place::before{content:"Private residence · Interactive tour";display:block;margin-bottom:4px;
+  font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--brass-deep)}
+:root[data-theme=dark] #place::before{color:var(--brass-2)}
+#place h1{font-family:var(--serif);font-size:clamp(21px,3.4vw,29px);font-weight:600;letter-spacing:.005em}
+#place p{margin-top:3px;font-size:14px}
+#mini{right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));
+  width:104px;padding:7px;border-radius:18px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+#mini:hover{transform:translateY(-2px);border-color:var(--brass);box-shadow:var(--shadow-lg)}
+#mini:active{transform:translateY(0) scale(.98)}
+
+/* Bottom navigation */
+#bar{bottom:max(14px,env(safe-area-inset-bottom));width:min(460px,calc(100% - 24px));gap:5px;padding:6px;
+  color:#f7f0dc;border:1px solid rgba(231,200,126,.55);border-radius:999px;box-shadow:var(--shadow-lg);
+  background:linear-gradient(135deg,rgba(23,70,54,.94),rgba(9,34,25,.96));
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+#bar button{border-radius:999px;min-height:50px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(247,240,220,.82);transition:color .25s ease,background .25s ease,transform .18s ease,box-shadow .25s ease}
+#bar button:hover{color:#fff;background:rgba(255,255,255,.08)}
+#bar button:active{transform:scale(.97)}
+#bar [aria-pressed=true]{color:#17301f;background:linear-gradient(135deg,#f0d894,var(--brass) 58%,#b18c45);
+  box-shadow:0 6px 20px rgba(201,164,92,.45),inset 0 1px 0 rgba(255,255,255,.65)}
+
+/* Tour / model cards */
+.card{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);width:min(460px,calc(100% - 24px));
+  padding:17px 19px;border-radius:22px;box-shadow:var(--shadow-lg)}
+.card p{font-size:16px;line-height:1.5}
+#cap{font-family:var(--serif);font-size:19px;line-height:1.42}
+.row{gap:9px;margin-top:13px}
+.row button{min-height:47px;border-radius:999px;border-color:color-mix(in srgb,var(--brass) 45%,var(--line));
+  background:color-mix(in srgb,var(--bg) 55%,transparent);letter-spacing:.02em;
+  transition:transform .18s ease,background .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
+.row button:hover{border-color:var(--brass);transform:translateY(-1px)}
+.row button:active{transform:scale(.98)}
+.row .go,.row [aria-pressed=true]{color:#fff8e8;border-color:transparent;
+  background:linear-gradient(135deg,var(--evergreen-2),var(--evergreen));box-shadow:0 8px 22px rgba(13,43,33,.30)}
+#prog{height:3px;margin-top:14px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+#prog i{background:linear-gradient(90deg,var(--brass-deep),var(--brass-2));border-radius:inherit;transition:width .45s ease}
+
+/* Room tags, tip and joystick */
+#tags button{padding:5px 12px 5px 10px;border-radius:999px;font-size:13px;letter-spacing:.01em;
+  transition:transform .18s ease,border-color .2s ease,background .2s ease}
+#tags button::before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;
+  background:var(--brass);box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 22%,transparent);vertical-align:2px}
+#tags button:hover{border-color:var(--brass);transform:translateY(-1px)}
+#tip{right:max(16px,env(safe-area-inset-right));bottom:104px;padding:11px 15px;border-radius:16px;line-height:1.4}
+#stick{left:max(22px,env(safe-area-inset-left));bottom:104px;border:1px solid rgba(231,200,126,.75);
+  background:radial-gradient(circle,rgba(255,248,232,.10) 0 34%,rgba(13,43,33,.34) 35% 68%,rgba(13,43,33,.48));
+  box-shadow:var(--shadow-sm),inset 0 0 0 10px rgba(255,255,255,.05);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#stick i{background:radial-gradient(circle at 34% 28%,#fffdf4,#e7c87e 62%,#b18c45);
+  box-shadow:0 10px 24px rgba(5,25,18,.35),inset 0 1px 0 #fff}
+
+/* Floor-plan gallery */
+#plan{z-index:5;padding:clamp(24px,5vw,54px) clamp(16px,4vw,48px) 112px;
+  background:
+    radial-gradient(760px 420px at 12% -8%,color-mix(in srgb,var(--brass) 18%,transparent),transparent 65%),
+    radial-gradient(700px 460px at 96% 0,color-mix(in srgb,var(--green) 16%,transparent),transparent 62%),
+    var(--bg)}
+#plan h2{font-family:var(--serif);font-size:clamp(38px,7vw,64px);font-weight:600;letter-spacing:-.015em}
+#plan h2::after{content:"";display:block;width:74px;height:2px;margin-top:14px;
+  background:linear-gradient(90deg,var(--brass),transparent)}
+#plan>p{margin:14px 0 30px;font-size:16.5px;line-height:1.6}
+.fl{gap:clamp(18px,3vw,34px);max-width:1120px}
+.fl figure{padding:20px;border:1px solid var(--hairline);border-radius:24px;background:var(--glass-strong);
+  box-shadow:var(--shadow-sm);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.fl figcaption{font-family:var(--serif);font-size:24px;font-weight:600;margin-bottom:14px}
+.fl figcaption::after{content:"";display:block;width:42px;height:1px;margin-top:8px;background:var(--brass)}
+.fl svg{margin-inline:auto;filter:drop-shadow(0 12px 20px rgba(5,25,18,.12))}
+svg .rm{transition:fill .2s ease}
+#plan{scrollbar-color:var(--brass) transparent;scrollbar-width:thin}
+#plan::-webkit-scrollbar{width:8px}#plan::-webkit-scrollbar-thumb{background:var(--brass);border-radius:99px}
+
+@media (max-width:560px){
+  #place{max-width:calc(100vw - 142px);padding:11px 14px 10px;border-radius:16px}
+  #place::before{font-size:8.5px;letter-spacing:.18em}
+  #mini{width:88px;border-radius:16px}
+  #bar button{font-size:11.5px;letter-spacing:.09em;min-height:48px}
+  .card{padding:15px 16px;border-radius:20px}
+  #cap{font-size:17.5px}
+  .row button{font-size:14px;padding-inline:4px}
+  #tip{max-width:168px;bottom:96px}
+  #stick{width:116px;height:116px;bottom:96px}
+  #stick i{left:32px;top:32px}
+  .fl figure{padding:16px;border-radius:20px}
+}
+@media (min-width:900px){
+  #place{left:24px;top:24px;padding:16px 21px 14px}
+  #mini{right:24px;top:24px;width:118px}
+  #bar{bottom:22px}
+  .card{bottom:104px}
+}
+</style>
+
+<div id="premium-vignette" aria-hidden="true"></div>
+<div id="premium-intro" aria-hidden="true"><div class="mark"><div class="monogram">R</div><div class="name">Rowhouse Walkthrough</div><div class="sub">Private Residence Tour</div></div></div>
 <nav id="bar" aria-label="View"><button data-m="tour" aria-pressed="true">Tour</button><button data-m="walk" aria-pressed="false">Walk</button><button data-m="model" aria-pressed="false">Model</button><button data-m="plan" aria-pressed="false">Plan</button></nav>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
